@@ -156,7 +156,9 @@ export default function SearchPage() {
           <p className="mt-5 text-[0.9375rem] text-graphite" aria-live="polite">
             {result.pagination.total === 0
               ? ''
-              : `${numberFormat.format(result.pagination.total)} ${result.pagination.total === 1 ? 'artwork' : 'artworks'} with pictures for “${result.query}”. Page ${page} of ${numberFormat.format(totalPages)}.`}
+              : `${result.pagination.total >= 10000 ? 'More than 10,000' : numberFormat.format(result.pagination.total)} ${
+                  result.pagination.total === 1 ? 'result' : 'results'
+                } for “${result.query}”. Page ${page} of ${numberFormat.format(totalPages)}.`}
           </p>
 
           {result.results.length === 0 ? (

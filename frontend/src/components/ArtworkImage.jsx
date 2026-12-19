@@ -8,7 +8,11 @@ export default function ArtworkImage({ src, alt, lqip, fit = 'contain', classNam
 
   if (state === 'failed') {
     return (
-      <div style={style} className={`flex items-center justify-center text-center text-[0.8125rem] text-graphite ${className}`}>
+      <div
+        style={style}
+        aria-hidden={alt ? undefined : true}
+        className={`flex items-center justify-center text-center text-[0.8125rem] text-graphite ${className}`}
+      >
         Image unavailable
       </div>
     )

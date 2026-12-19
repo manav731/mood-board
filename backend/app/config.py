@@ -24,7 +24,7 @@ class Settings:
         # Browser origins allowed to call the API, comma separated.
         self.cors_origins = _list(os.environ.get("CORS_ORIGINS", "http://localhost:5173"))
         self.groq_api_key = os.environ.get("GROQ_API_KEY", "")
-        self.groq_model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+        self.groq_model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
         # Base URL of the Art Institute API. Only changed to point tests at a fake server.
         self.aic_api_url = os.environ.get("AIC_API_URL", "https://api.artic.edu/api/v1").rstrip("/")
         # The Art Institute asks API users to identify themselves with this header.

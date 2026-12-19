@@ -186,4 +186,4 @@ Foreign keys use `ON DELETE CASCADE`, so deleting a board removes its pins. CHEC
 
 I built this with Claude (Anthropic's AI assistant) as a pair programmer. I chose the stack, the design direction and which extras to build, and Claude wrote most of the first drafts of the backend, frontend, tests, deployment config and this README to those decisions. I reviewed the code, ran the tests and clicked through the full flow, and I can explain and change any part of it.
 
-Inside the app, the AI wall text feature uses Meta's Llama 3.3 70B model through Groq's API.
+Inside the app, the AI wall text feature uses OpenAI's open-weight gpt-oss-120b model through Groq's API (Groq retired Llama 3.3 70B in August 2026). The model is set by `GROQ_MODEL`.
