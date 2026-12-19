@@ -61,7 +61,7 @@ export default function SaveToBoard({ artwork, boards, onSave, onCreateBoard }) 
     <div ref={wrapperRef} className="relative">
       <button
         type="button"
-        className={`btn min-h-9 px-3 text-[0.875rem] ${savedCount ? 'border-gallery text-gallery' : ''}`}
+        className={`btn min-h-9 px-3 text-[0.875rem] ${savedCount ? 'border-gallery text-gallery hover:bg-gallery hover:text-mat' : ''}`}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
