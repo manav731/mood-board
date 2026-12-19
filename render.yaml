@@ -5,6 +5,7 @@ services:
     name: mood-board-api
     runtime: python
     plan: free
+    region: singapore # same region as the Supabase database
     rootDir: backend
     # Apply the schema and create the demo account (both are no-ops if already done).
     buildCommand: pip install -r requirements.txt && python -m app.migrate && python -m app.seed
