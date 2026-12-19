@@ -7,8 +7,9 @@ A small full stack app for creative teams. You sign in, search the Art Institute
 | Live app | https://manav-mood-board.vercel.app |
 | API base URL | https://manav-mood-board-api.onrender.com (interactive docs at [`/docs`](https://manav-mood-board-api.onrender.com/docs)) |
 | Demo login | in the submission email |
+| Shared board (no login) | https://manav-mood-board.vercel.app/s/snui6Bb7N3kyRe5hRHVAxg |
 
-> The API runs on Render's free tier, which sleeps after 15 minutes without traffic. The first request after that can take up to a minute while it wakes up; the app tells you when that's happening.
+> The API runs on Render's free tier, which sleeps after 15 minutes without traffic. A scheduled GitHub Action pings it every 10 minutes to keep it awake, but if a request does hit a sleeping server it can take up to a minute; the app tells you when that's happening.
 
 ## What it does
 
@@ -169,7 +170,7 @@ Foreign keys use `ON DELETE CASCADE`, so deleting a board removes its pins. CHEC
 - **Login doesn't leak which emails exist.** A wrong email and a wrong password return the same message and take the same time, because a dummy bcrypt check runs when the email isn't found. Registration does say an email is taken; that's needed for the form to be usable.
 - **Optimistic where it's safe.** Reordering and removing update the screen at once and roll back with a message if the server refuses. Saving a note waits for the server instead, so if it fails the text you typed is still in the box.
 - **Accessibility as part of the core.** Labels on every field, field-level errors, visible focus, keyboard reordering with spoken announcements, real alt text, and reduced motion respected.
-- **Free hosting quirks.** Render sleeps when idle and free Supabase projects pause after about a week. A scheduled GitHub Action (`keep-alive.yml`) calls `/health` every three days, and the UI explains slow first loads.
+- **Free hosting quirks.** Render sleeps when idle and free Supabase projects pause after about a week. A scheduled GitHub Action (`keep-alive.yml`) calls `/health` (which runs a database query) every 10 minutes, and the UI explains slow first loads. GitHub can delay scheduled runs, so this keeps things warm most of the time rather than guaranteeing it.
 - **Design.** It's meant to look like a gallery wall rather than a dashboard: artworks hang on pale mats with museum-style wall labels (titles in italics, as in art-history writing), and the AI summary is presented as the board's wall text.
 
 ## Not finished, and what I'd do next
