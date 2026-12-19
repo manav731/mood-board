@@ -115,7 +115,7 @@ export default function PinCard({ pin, onSaveNote, onRemove }) {
   // Ask once before removing; the question disappears after a few seconds.
   useEffect(() => {
     if (!confirming) return
-    const timer = setTimeout(() => setConfirming(false), 4000)
+    const timer = setTimeout(() => setConfirming(false), 8000)
     return () => clearTimeout(timer)
   }, [confirming])
 
