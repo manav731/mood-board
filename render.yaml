@@ -2,7 +2,7 @@
 # Values marked sync: false are entered in the dashboard and never stored in git.
 services:
   - type: web
-    name: mood-board-api
+    name: manav-mood-board-api
     runtime: python
     plan: free
     region: singapore # same region as the Supabase database
