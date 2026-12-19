@@ -1,0 +1,9 @@
+fastapi==0.168.3
+uvicorn[standard]==0.54.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+pydantic[email]==2.13.5
+PyJWT==2.15.0
+bcrypt==5.1.0
+httpx==0.29.0
+python-dotenv==1.2.3
