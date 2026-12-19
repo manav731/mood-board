@@ -52,7 +52,7 @@ class BoardIn(BaseModel):
 
 
 class PinIn(BaseModel):
-    external_id: int = Field(gt=0, description="Artwork id from GET /search")
+    external_id: int = Field(gt=0, le=2_147_483_647, description="Artwork id from GET /search")
     note: Note = ""
 
 
