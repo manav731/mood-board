@@ -4,8 +4,8 @@ A small full stack app for creative teams. You sign in, search the Art Institute
 
 | | |
 |---|---|
-| Live app | _added after deploy_ |
-| API base URL | _added after deploy_ (interactive docs at `/docs`) |
+| Live app | https://manav-mood-board.vercel.app |
+| API base URL | https://manav-mood-board-api.onrender.com (interactive docs at [`/docs`](https://manav-mood-board-api.onrender.com/docs)) |
 | Demo login | in the submission email |
 
 > The API runs on Render's free tier, which sleeps after 15 minutes without traffic. The first request after that can take up to a minute while it wakes up; the app tells you when that's happening.
