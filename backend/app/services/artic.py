@@ -11,13 +11,12 @@ import httpx
 from app.config import settings
 from app.errors import ApiError
 
-API_BASE = "https://api.artic.edu/api/v1"
 DEFAULT_IIIF = "https://www.artic.edu/iiif/2"
 FIELDS = "id,title,artist_title,artist_display,date_display,image_id,thumbnail"
 MAX_RESULTS = 10_000  # AIC search cannot page past its first 10,000 hits
 
 _client = httpx.Client(
-    base_url=API_BASE,
+    base_url=settings.aic_api_url,
     timeout=httpx.Timeout(8.0),
     headers={"AIC-User-Agent": settings.aic_user_agent},
 )

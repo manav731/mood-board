@@ -73,19 +73,18 @@ export default function SearchPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  async function saveToBoard(artwork, boardId) {
+  async function saveToBoard(artwork, board) {
     try {
-      await request(`/boards/${boardId}/pins`, { method: 'POST', body: { external_id: artwork.id } })
+      await request(`/boards/${board.id}/pins`, { method: 'POST', body: { external_id: artwork.id } })
     } catch (err) {
       if (err.code !== 'already_pinned') throw err // already there counts as saved
     }
-    // Mark it saved in the results and bump the board's count, without reloading.
+    // Mark it saved in the results without reloading the page.
     setResult((r) => ({
       ...r,
-      results: r.results.map((a) => (a.id === artwork.id ? { ...a, saved_in: [...a.saved_in, boardId] } : a)),
+      results: r.results.map((a) => (a.id === artwork.id ? { ...a, saved_in: [...a.saved_in, board.id] } : a)),
     }))
-    const board = boards.find((b) => b.id === boardId)
-    notify(`Saved to ${board?.title ?? 'board'}`)
+    notify(`Saved to ${board.title}`)
   }
 
   async function createBoard(title) {

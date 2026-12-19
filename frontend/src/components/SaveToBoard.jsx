@@ -28,11 +28,11 @@ export default function SaveToBoard({ artwork, boards, onSave, onCreateBoard }) 
     }
   }, [open])
 
-  async function save(boardId) {
-    setBusyBoard(boardId)
+  async function save(board) {
+    setBusyBoard(board.id)
     setError('')
     try {
-      await onSave(artwork, boardId)
+      await onSave(artwork, board)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -48,7 +48,7 @@ export default function SaveToBoard({ artwork, boards, onSave, onCreateBoard }) 
     setError('')
     try {
       const board = await onCreateBoard(title)
-      await onSave(artwork, board.id)
+      await onSave(artwork, board)
       setNewTitle('')
     } catch (err) {
       setError(err.message)
@@ -61,7 +61,7 @@ export default function SaveToBoard({ artwork, boards, onSave, onCreateBoard }) 
     <div ref={wrapperRef} className="relative">
       <button
         type="button"
-        className={`btn min-h-9 px-3 text-[0.875rem] ${savedCount ? '' : 'btn-primary'}`}
+        className={`btn min-h-9 px-3 text-[0.875rem] ${savedCount ? 'border-gallery text-gallery' : ''}`}
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
@@ -86,7 +86,7 @@ export default function SaveToBoard({ artwork, boards, onSave, onCreateBoard }) 
                       <button
                         type="button"
                         disabled={saved || busyBoard !== null}
-                        onClick={() => save(board.id)}
+                        onClick={() => save(board)}
                         className="flex w-full items-center justify-between gap-3 px-2 py-2 text-left text-[0.9375rem] hover:bg-wall disabled:cursor-default disabled:hover:bg-transparent"
                       >
                         <span className="truncate font-serif text-[1.0625rem]">{board.title}</span>
