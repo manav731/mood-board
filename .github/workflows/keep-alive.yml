@@ -1,0 +1,18 @@
+# Free Supabase projects pause after about a week without activity, and the
+# free Render server sleeps when idle. This pings the API's /health endpoint
+# (which runs a database query) every three days so the live demo stays up.
+# Set the repository variable API_URL (Settings > Secrets and variables >
+# Actions > Variables) to the Render URL, e.g. https://mood-board-api.onrender.com
+name: Keep demo awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the API (allow time for a cold start)
+        run: curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 20 "${{ vars.API_URL }}/health"

@@ -1,0 +1,29 @@
+# Render Blueprint for the API (New > Blueprint in the Render dashboard).
+# Values marked sync: false are entered in the dashboard and never stored in git.
+services:
+  - type: web
+    name: mood-board-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    # Apply the schema and create the demo account (both are no-ops if already done).
+    buildCommand: pip install -r requirements.txt && python -m app.migrate && python -m app.seed
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL # Supabase session pooler URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true # Render creates a random 256-bit secret
+      - key: CORS_ORIGINS # the Vercel URL, e.g. https://mood-board.vercel.app
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: AIC_USER_AGENT
+        sync: false
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
