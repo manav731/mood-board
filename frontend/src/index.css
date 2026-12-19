@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+
+/* Design tokens. The page is a gallery wall: plaster walls, lighter mats
+   around each artwork, black type, and one deep green for actions. */
+@theme {
+  --color-wall: #ece9e3;
+  --color-mat: #faf9f6;
+  --color-ink: #000000;
+  --color-graphite: #68645c;
+  --color-hairline: #cdc8be;
+  --color-gallery: #1e3d31;
+  --color-gallery-dark: #132a21;
+  --color-alarm: #9b2c1f;
+
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-wall);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--color-gallery);
+    color: var(--color-mat);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gallery);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Buttons: one filled style for the main action on a screen, one quiet style for the rest. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border: 1px solid var(--color-ink);
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms, border-color 120ms;
+  }
+  .btn:hover {
+    background: var(--color-ink);
+    color: var(--color-mat);
+  }
+  .btn-primary {
+    background: var(--color-gallery);
+    border-color: var(--color-gallery);
+    color: var(--color-mat);
+  }
+  .btn-primary:hover {
+    background: var(--color-gallery-dark);
+    border-color: var(--color-gallery-dark);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn:disabled:hover {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-primary:disabled:hover {
+    background: var(--color-gallery);
+    color: var(--color-mat);
+  }
+
+  /* Text-only actions, underlined like links in a printed catalogue. */
+  .link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-hairline);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+    transition: text-decoration-color 120ms;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--color-mat);
+    border: 1px solid var(--color-hairline);
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+    outline: none;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-alarm);
+  }
+
+  /* The pale mount an artwork sits on. */
+  .mat {
+    background: var(--color-mat);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 10px 24px -18px rgb(40 30 20 / 0.45);
+  }
+}
+
+/* Artwork images start as AIC's tiny blurred preview and sharpen when loaded. */
+.art-img {
+  transition: opacity 400ms ease, filter 400ms ease;
+}
+.art-img[data-loaded="false"] {
+  opacity: 0;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-settle {
+  animation: settle 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
