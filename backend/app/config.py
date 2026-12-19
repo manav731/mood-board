@@ -28,7 +28,7 @@ class Settings:
         # Base URL of the Art Institute API. Only changed to point tests at a fake server.
         self.aic_api_url = os.environ.get("AIC_API_URL", "https://api.artic.edu/api/v1").rstrip("/")
         # The Art Institute asks API users to identify themselves with this header.
-        self.aic_user_agent = os.environ.get("AIC_USER_AGENT", "mood-board-assessment")
+        self.aic_user_agent = os.environ.get("AIC_USER_AGENT", "mood-board-assessment (github.com/manav731/mood-board)")
 
     def check(self) -> None:
         """Fail fast at startup instead of failing on the first request."""

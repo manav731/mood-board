@@ -18,7 +18,9 @@ MAX_RESULTS = 10_000  # AIC search cannot page past its first 10,000 hits
 _client = httpx.Client(
     base_url=settings.aic_api_url,
     timeout=httpx.Timeout(8.0),
-    headers={"AIC-User-Agent": settings.aic_user_agent},
+    # AIC asks for AIC-User-Agent; a plain User-Agent too, since the default
+    # "python-httpx/x.y" looks like an anonymous bot to their firewall.
+    headers={"AIC-User-Agent": settings.aic_user_agent, "User-Agent": settings.aic_user_agent},
 )
 
 
@@ -74,18 +76,10 @@ def _get(path: str, params: dict) -> dict | None:
 
 
 def search(query: str, page: int, limit: int) -> dict:
-    data = _get(
-        "/artworks/search",
-        {
-            "q": query,
-            "query[exists][field]": "image_id",  # only artworks that have a picture
-            "fields": FIELDS,
-            "page": page,
-            "limit": limit,
-        },
-    ) or {}
+    # Only the plain parameters from AIC's documented example. Artworks
+    # without an image are skipped below rather than filtered in the query.
+    data = _get("/artworks/search", {"q": query, "fields": FIELDS, "page": page, "limit": limit}) or {}
     iiif_url = (data.get("config") or {}).get("iiif_url") or DEFAULT_IIIF
-    # Belt and braces: skip anything that still arrives without an image.
     items = [_trim(item, iiif_url) for item in data.get("data", []) if item.get("image_id")]
     total = min((data.get("pagination") or {}).get("total", 0), MAX_RESULTS)
     return {"items": items, "total": total, "total_pages": math.ceil(total / limit) if total else 0}
