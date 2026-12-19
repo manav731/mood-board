@@ -4,6 +4,7 @@ Every route that takes a board id goes through get_owned_board(), which
 returns 404 if the board doesn't exist and 403 if it belongs to someone else.
 """
 
+import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Response
@@ -11,9 +12,9 @@ from psycopg import Connection
 
 from app.db import get_conn
 from app.errors import ApiError
-from app.schemas import BoardDetailOut, BoardIn, BoardOut, PinIn, PinOut
+from app.schemas import BoardDetailOut, BoardIn, BoardOut, MoodOut, PinIn, PinOut, ReorderIn, ShareOut
 from app.security import current_user
-from app.services import artic
+from app.services import artic, mood
 
 router = APIRouter(prefix="/boards", tags=["boards"])
 
@@ -123,3 +124,55 @@ def create_pin(
     if pin is None:  # a second request for the same artwork won the race
         raise ApiError(409, "already_pinned", "This artwork is already on that board.")
     return pin
+
+
+@router.put("/{board_id}/pins/order", response_model=list[PinOut])
+def reorder_pins(
+    board_id: BoardId, body: ReorderIn, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)
+):
+    """Save a new pin order (drag to reorder). pin_ids must list every pin on the board exactly once."""
+    get_owned_board(conn, board_id, user)
+    current_ids = [pin["id"] for pin in list_pins(conn, board_id)]
+    if sorted(body.pin_ids) != sorted(current_ids):
+        raise ApiError(400, "invalid_order", "pin_ids must list every pin on this board exactly once.")
+
+    # One UPDATE for the whole board: unnest pairs each id with its 1-based index.
+    with conn.transaction():
+        conn.execute(
+            """UPDATE pins SET position = new_order.position - 1
+               FROM unnest(%s::bigint[]) WITH ORDINALITY AS new_order(id, position)
+               WHERE pins.id = new_order.id AND pins.board_id = %s""",
+            (body.pin_ids, board_id),
+        )
+    return list_pins(conn, board_id)
+
+
+@router.post("/{board_id}/share", response_model=ShareOut)
+def share_board(board_id: BoardId, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)):
+    """Turn on the public read-only link. Calling it again returns the same link."""
+    board = get_owned_board(conn, board_id, user)
+    if board["share_token"]:
+        return {"share_token": board["share_token"]}
+    token = secrets.token_urlsafe(16)  # 128 random bits: not guessable
+    conn.execute("UPDATE boards SET share_token = %s WHERE id = %s", (token, board_id))
+    return {"share_token": token}
+
+
+@router.delete("/{board_id}/share", status_code=204)
+def unshare_board(board_id: BoardId, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)):
+    """Turn the public link off. The old link stops working immediately."""
+    get_owned_board(conn, board_id, user)
+    conn.execute("UPDATE boards SET share_token = NULL WHERE id = %s", (board_id,))
+    return Response(status_code=204)
+
+
+@router.post("/{board_id}/mood", response_model=MoodOut)
+def write_mood(board_id: BoardId, user: dict = Depends(current_user), conn: Connection = Depends(get_conn)):
+    """Ask the AI for a short "curator's note" about the board and save it."""
+    board = get_owned_board(conn, board_id, user)
+    pins = list_pins(conn, board_id)
+    if len(pins) < 2:
+        raise ApiError(400, "not_enough_pins", "Pin at least two artworks before reading the mood.")
+    summary = mood.write_summary(board["title"], pins)
+    conn.execute("UPDATE boards SET mood_summary = %s WHERE id = %s", (summary, board_id))
+    return {"mood_summary": summary}

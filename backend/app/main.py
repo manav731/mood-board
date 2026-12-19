@@ -11,7 +11,7 @@ from app import db
 from app.config import settings
 from app.db import get_conn
 from app.errors import catch_unhandled, register_error_handlers
-from app.routers import auth, boards, pins, search
+from app.routers import auth, boards, pins, public, search
 
 logging.basicConfig(level=logging.INFO)
 
@@ -42,6 +42,7 @@ app.include_router(auth.router)
 app.include_router(boards.router)
 app.include_router(pins.router)
 app.include_router(search.router)
+app.include_router(public.router)
 
 
 @app.get("/", tags=["meta"])
