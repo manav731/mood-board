@@ -25,7 +25,7 @@ A small full stack app for creative teams. You sign in, search the Art Institute
 - **Drag to reorder pins.** Works with a mouse, a finger, or the keyboard (focus a grip, Space, arrow keys, Space). The order is saved in the database.
 - **Public share link.** The owner can switch on a read-only link for a board and switch it off again, which kills the old link.
 - **AI wall text.** A two-to-three sentence description of a board's mood, written by an LLM on Groq from the artworks' titles, artists, dates, AIC's image descriptions and the team's notes. It's labelled as AI-written.
-- **API tests** (pytest, 22 tests against a real Postgres) and a GitHub Actions workflow that runs them and builds the frontend on every push.
+- **API tests** (pytest, 25 tests against a real Postgres) and a GitHub Actions workflow that runs them and builds the frontend on every push.
 
 ## Architecture
 
@@ -35,10 +35,10 @@ flowchart LR
     A -- "SQL (psycopg)" --> D[("PostgreSQL<br/>on Supabase")]
     A -- "search, artwork lookup" --> C["Art Institute of Chicago API"]
     A -- "mood summary" --> G["Groq LLM API"]
-    B -. "images only (IIIF)" .-> I["artic.edu image server"]
+    B -. "pictures only" .-> I["Wikimedia Commons"]
 ```
 
-- The **frontend** is a single-page React app. It only talks to our API. Images are the one thing it loads straight from the Art Institute, because that's what an `<img>` tag does.
+- The **frontend** is a single-page React app. It only talks to our API. Pictures are the one thing it loads from elsewhere: Wikimedia Commons, or the Art Institute's image server if Commons has no copy.
 - The **API** is FastAPI. It checks the token, validates input with Pydantic, runs plain SQL against Postgres, and calls the Art Institute and Groq on the browser's behalf.
 - The **database** is Postgres on Supabase. We don't use Supabase's client libraries or auth: the API connects to it like any Postgres server.
 
@@ -59,6 +59,8 @@ frontend/
 ```
 
 ## Run it locally
+
+**Windows shortcut:** run `powershell -ExecutionPolicy Bypass -File .\run-local.ps1` in the project folder. It installs everything, asks once for a database URL, creates the tables and opens the app. The manual steps for any system:
 
 You need Python 3.12+, Node 20+ and PostgreSQL 14+.
 
@@ -92,7 +94,7 @@ Open http://localhost:5173 and create an account.
 - AI wall text: put a Groq key in `GROQ_API_KEY` in `backend/.env`.
 - Demo data: set `DEMO_EMAIL` and `DEMO_PASSWORD` in `backend/.env`, then run `python -m app.seed`.
 
-**Tests**
+**Tests** (this wipes the test database before every test, so never point it at real data)
 ```bash
 createdb moodboard_test
 cd backend
@@ -148,7 +150,7 @@ users   id, email (unique), password_hash, created_at
 boards  id, user_id -> users, title, description, share_token (unique, nullable),
         mood_summary, created_at, updated_at
 pins    id, board_id -> boards, external_id, title, artist, date_display, image_url,
-        alt_text, note, position, created_at      UNIQUE (board_id, external_id)
+        lqip, alt_text, note, position, created_at      UNIQUE (board_id, external_id)
 ```
 Foreign keys use `ON DELETE CASCADE`, so deleting a board removes its pins. CHECK constraints repeat the length limits from the API, so bad data can't get in even by another route.
 
@@ -156,6 +158,7 @@ Foreign keys use `ON DELETE CASCADE`, so deleting a board removes its pins. CHEC
 - `pins.position`: needed to store the drag-to-reorder order.
 - `pins.date_display`: shown on the wall label under each artwork.
 - `pins.alt_text`: the Art Institute's own description of each image, used as the `alt` text for screen readers and fed to the AI summary.
+- `pins.lqip`: the museum's tiny blurred preview, shown while a picture loads or if it can't.
 - `boards.share_token`: null means private; a random 128-bit token means the public link is on.
 - `boards.mood_summary`, `boards.updated_at`: the saved AI wall text, and when the board was last edited.
 - Row level security is switched on for all three tables. Supabase publishes the `public` schema through its auto-generated Data API; with RLS on and no policies, that API can't read anything, while our backend, which connects as the table owner, isn't affected.
@@ -165,8 +168,9 @@ Foreign keys use `ON DELETE CASCADE`, so deleting a board removes its pins. CHEC
 - **Plain SQL with psycopg instead of an ORM.** Every query is visible in the route that runs it, and the tricky ones (cover images with `ARRAY_AGG ... FILTER`, reordering a whole board in one `UPDATE ... FROM unnest(...) WITH ORDINALITY`) are easier to read as SQL. The cost is no automatic migrations: `schema.sql` is idempotent and applied by `python -m app.migrate`. With more tables I'd move to Alembic.
 - **403, not 404, for someone else's board.** The brief lists 403 and it makes the authorisation rule obvious when testing. The trade-off is that it confirms a board id exists. Ids are sequential, so a stricter app would return 404 for both cases or use random ids.
 - **JWT in an `Authorization` header, stored in `localStorage`.** The frontend (vercel.app) and API (onrender.com) are on different sites, and browsers increasingly block cookies across sites, so an httpOnly cookie would need a custom domain or a proxy. The risk with `localStorage` is XSS, so the app never renders HTML from data (React escapes everything, no `dangerouslySetInnerHTML`) and tokens expire after 24 hours. Logging out deletes the token in the browser; there's no server-side revocation list.
-- **The server fetches artwork details when you save a pin.** The browser sends only the artwork id. Title, artist and image URL come from the Art Institute, so nobody can store a fake title or point `image_url` at another site.
-- **Search needs a login** and is capped at 24 results a page. That protects our share of the Art Institute's 60 requests a minute, lets the results show which boards already hold each artwork, and respects their 10,000-result paging limit. Results are filtered to artworks that have an image.
+- **The server fetches artwork details when you save a pin.** The browser sends only the artwork id. Title and artist come from the Art Institute and the image URL is chosen by our server, so nobody can store a fake title or point `image_url` at another site.
+- **Search needs a login** and is capped at 24 results a page. That protects our share of the Art Institute's 60 requests a minute, lets the results show which boards already hold each artwork, and respects their 10,000-result paging limit. Results are fetched in blocks of 96, sorted so artworks with a reliable picture come first, and kept in memory for ten minutes, so paging rarely costs another call.
+- **Pictures come from Wikimedia Commons.** The Art Institute's API works, but its image server (`www.artic.edu/iiif`) currently answers other websites with a Cloudflare check, so its pictures fail to load. Some projects get around that by faking a `Referer` header from artic.edu; I chose not to bypass their check. Instead `scripts/build_image_index.py` matches artworks to copies on Commons, by Wikidata's Art Institute id (P4610) or by accession number, and saves the result as a JSON file the API reads at startup. It covers a few thousand works. For the rest we still try the museum's picture, then fall back to the small blurred preview its API provides.
 - **Login doesn't leak which emails exist.** A wrong email and a wrong password return the same message and take the same time, because a dummy bcrypt check runs when the email isn't found. Registration does say an email is taken; that's needed for the form to be usable.
 - **Optimistic where it's safe.** Reordering and removing update the screen at once and roll back with a message if the server refuses. Saving a note waits for the server instead, so if it fails the text you typed is still in the box.
 - **Accessibility as part of the core.** Labels on every field, field-level errors, visible focus, keyboard reordering with spoken announcements, real alt text, and reduced motion respected.
@@ -177,7 +181,7 @@ Foreign keys use `ON DELETE CASCADE`, so deleting a board removes its pins. CHEC
 
 - Rate limiting on login and register (e.g. per-IP and per-email limits) to slow down password guessing.
 - Token revocation and refresh tokens, or httpOnly cookies behind a custom domain.
-- Caching search results for a few minutes to cut repeat calls to the Art Institute.
+- A shared cache (e.g. Redis) for search results. Today's cache lives in one server's memory.
 - Frontend tests (React Testing Library for the board page; Playwright for the main flow).
 - Tags on pins and filtering by tag.
 - Alembic migrations once the schema starts changing.
