@@ -72,6 +72,7 @@ class PinOut(BaseModel):
     artist: str
     date_display: str
     image_url: str
+    lqip: str | None
     alt_text: str
     note: str
     position: int
@@ -107,6 +108,7 @@ class PublicPinOut(BaseModel):
     artist: str
     date_display: str
     image_url: str
+    lqip: str | None
     alt_text: str
     note: str
 

@@ -76,10 +76,10 @@ def main() -> None:
                     note = spec["notes"][position] if position < len(spec["notes"]) else ""
                     conn.execute(
                         """INSERT INTO pins (board_id, external_id, title, artist, date_display,
-                                             image_url, alt_text, note, position)
-                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                                             image_url, lqip, alt_text, note, position)
+                           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                         (board["id"], art["id"], art["title"], art["artist"], art["date_display"],
-                         art["image_url"], art["alt_text"], note, position),
+                         art["image_url"], art["lqip"], art["alt_text"], note, position),
                     )
     print(f"Demo account {email} created with {len(boards)} boards.")
 

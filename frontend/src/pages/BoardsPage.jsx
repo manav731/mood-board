@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import ArtworkImage from '../components/ArtworkImage'
 import BoardForm from '../components/BoardForm'
 import { ErrorMessage, Loading } from '../components/StateMessage'
-import { sizedImage } from '../lib/api'
+import { smallImage } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useSlowHint } from '../lib/useSlowHint'
 
@@ -15,7 +15,7 @@ function Cover({ images }) {
     <div className="mat grid aspect-[4/3] grid-cols-2 grid-rows-2 gap-1.5 p-1.5">
       {[0, 1, 2, 3].map((slot) =>
         images[slot] ? (
-          <ArtworkImage key={slot} src={sizedImage(images[slot], 400)} alt="" fit="cover" className="bg-wall" />
+          <ArtworkImage key={slot} src={smallImage(images[slot])} alt="" fit="cover" className="bg-wall" />
         ) : (
           <div key={slot} className="bg-wall/60" />
         ),

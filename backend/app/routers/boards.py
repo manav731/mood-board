@@ -26,7 +26,7 @@ BOARD_SELECT = """
            b.created_at, b.updated_at,
            COUNT(p.id)::int AS pin_count,
            COALESCE(
-               (ARRAY_AGG(p.image_url ORDER BY p.position, p.id) FILTER (WHERE p.id IS NOT NULL))[1:4],
+               (ARRAY_AGG(p.image_url ORDER BY p.position, p.id) FILTER (WHERE p.image_url <> ''))[1:4],
                ARRAY[]::text[]
            ) AS cover_images
     FROM boards b
@@ -111,14 +111,14 @@ def create_pin(
         raise ApiError(404, "artwork_not_found", "That artwork wasn't found in the collection.")
 
     pin = conn.execute(
-        """INSERT INTO pins (board_id, external_id, title, artist, date_display, image_url, alt_text, note, position)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s,
+        """INSERT INTO pins (board_id, external_id, title, artist, date_display, image_url, lqip, alt_text, note, position)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,
                    (SELECT COALESCE(MAX(position), -1) + 1 FROM pins WHERE board_id = %s))
            ON CONFLICT (board_id, external_id) DO NOTHING
            RETURNING *""",
         (
             board_id, artwork["id"], artwork["title"], artwork["artist"], artwork["date_display"],
-            artwork["image_url"], artwork["alt_text"], body.note, board_id,
+            artwork["image_url"], artwork["lqip"], artwork["alt_text"], body.note, board_id,
         ),
     ).fetchone()
     if pin is None:  # a second request for the same artwork won the race

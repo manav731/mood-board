@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS pins (
     UNIQUE (board_id, external_id)                      -- same artwork can't be pinned twice to one board
 );
 
+-- Added after the first release: tiny blurred preview (data URI) shown while the
+-- picture loads, or in its place if the picture can't be loaded.
+ALTER TABLE pins ADD COLUMN IF NOT EXISTS lqip TEXT;
+
 CREATE INDEX IF NOT EXISTS pins_board_position_idx ON pins (board_id, position);
 
 -- Supabase exposes the public schema through its auto-generated Data API.

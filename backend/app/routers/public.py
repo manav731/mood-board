@@ -25,7 +25,7 @@ def get_shared_board(token: ShareToken, conn: Connection = Depends(get_conn)):
     if board is None:
         raise ApiError(404, "board_not_found", "This board isn't shared, or the link has been turned off.")
     pins = conn.execute(
-        """SELECT title, artist, date_display, image_url, alt_text, note
+        """SELECT title, artist, date_display, image_url, lqip, alt_text, note
            FROM pins WHERE board_id = %s ORDER BY position, id""",
         (board["id"],),
     ).fetchall()

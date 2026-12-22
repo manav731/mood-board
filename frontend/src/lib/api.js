@@ -50,8 +50,8 @@ export async function api(path, { method = 'GET', body, token, signal } = {}) {
   return data
 }
 
-// AIC image URLs end in /full/843,/0/default.jpg. Ask for a smaller width when
-// a small image is enough (board covers), so pages load faster.
-export function sizedImage(url, width) {
-  return url.replace(/\/full\/\d+,\//, `/full/${width},/`)
+// Board covers are small, so ask for a smaller picture. Commons URLs end in
+// ?width=960; AIC URLs contain /full/843,/. Both offer the smaller size used here.
+export function smallImage(url) {
+  return url.replace(/\?width=\d+$/, '?width=500').replace(/\/full\/\d+,\//, '/full/400,/')
 }

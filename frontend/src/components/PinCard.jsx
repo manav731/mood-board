@@ -130,7 +130,7 @@ export default function PinCard({ pin, onSaveNote, onRemove }) {
           isDragging ? 'rotate-1 shadow-[0_24px_40px_-16px_rgb(40_30_20/0.45)]' : ''
         }`}
       >
-        <ArtworkImage src={pin.image_url} alt={pin.alt_text || pin.title} className="aspect-[4/5] p-5 sm:p-6" />
+        <ArtworkImage src={pin.image_url} alt={pin.alt_text || pin.title} lqip={pin.lqip} className="aspect-[4/5] p-5 sm:p-6" />
         <button
           ref={setActivatorNodeRef}
           type="button"

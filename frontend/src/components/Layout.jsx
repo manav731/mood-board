@@ -44,11 +44,11 @@ export default function Layout() {
       </main>
       <footer className="border-t border-hairline">
         <p className="mx-auto max-w-[1320px] px-5 py-5 text-[0.8125rem] text-graphite sm:px-8">
-          Artworks and images from the{' '}
+          Artworks from the{' '}
           <a className="link" href="https://www.artic.edu/" target="_blank" rel="noreferrer">
             Art Institute of Chicago
           </a>{' '}
-          public API.
+          public API. Pictures from Wikimedia Commons where available.
         </p>
       </footer>
     </div>

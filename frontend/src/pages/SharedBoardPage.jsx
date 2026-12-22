@@ -69,9 +69,9 @@ export default function SharedBoardPage() {
             ) : (
               <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 md:grid-cols-3 xl:grid-cols-4">
                 {board.pins.map((pin) => (
-                  <li key={pin.image_url}>
+                  <li key={`${pin.title}-${pin.image_url}`}>
                     <div className="mat">
-                      <ArtworkImage src={pin.image_url} alt={pin.alt_text || pin.title} className="aspect-[4/5] p-5 sm:p-6" />
+                      <ArtworkImage src={pin.image_url} alt={pin.alt_text || pin.title} lqip={pin.lqip} className="aspect-[4/5] p-5 sm:p-6" />
                     </div>
                     <div className="mt-4">
                       <WallLabel title={pin.title} artist={pin.artist} date={pin.date_display} />
@@ -90,7 +90,7 @@ export default function SharedBoardPage() {
       </main>
 
       <footer className="mt-20 border-t border-hairline pt-5 text-[0.8125rem] text-graphite">
-        Artworks and images from the Art Institute of Chicago public API.{' '}
+        Artworks from the Art Institute of Chicago public API. Pictures from Wikimedia Commons.{' '}
         <Link to="/register" className="link">
           Make your own board
         </Link>
