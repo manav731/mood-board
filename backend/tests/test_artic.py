@@ -10,6 +10,7 @@ def client_module(monkeypatch):
     import app.services.artic as artic
 
     monkeypatch.undo()  # drop the automatic fake from conftest: test the real functions here
+    monkeypatch.setattr(pictures, "_INDEX", {"by_id": {}, "by_accession": {}})  # not the real data file
     artic._cache.clear()
     return artic
 
