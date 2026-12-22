@@ -33,20 +33,22 @@ export default function ArtworkImage({ src, alt, lqip, fit = 'contain', classNam
   }
 
   return (
-    <div style={style} className={`relative overflow-hidden ${className}`}>
-      {lqip && state === 'loading' && (
-        <img src={lqip} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-md" />
-      )}
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        data-loaded={state === 'loaded'}
-        onLoad={() => setState('loaded')}
-        onError={() => setState('failed')}
-        className={`art-img relative h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'}`}
-      />
+    <div style={style} className={className}>
+      <div className="relative h-full w-full overflow-hidden">
+        {lqip && state === 'loading' && (
+          <img src={lqip} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-md" />
+        )}
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          data-loaded={state === 'loaded'}
+          onLoad={() => setState('loaded')}
+          onError={() => setState('failed')}
+          className={`art-img relative h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+        />
+      </div>
     </div>
   )
 }
